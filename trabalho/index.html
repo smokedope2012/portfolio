@@ -1,0 +1,970 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matias Souza — Músico & Assistente de Som</title>
+
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+  <!-- Google Fonts: Bebas Neue (Kill Bill-like display) + Courier Prime (analógico/máquina de escrever) -->
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       VARIÁVEIS GLOBAIS — PALETA KILL BILL
+    ============================================================ */
+    :root {
+      --amarelo:      #F5C518;
+      --amarelo-claro:#FFE566;
+      --preto:        #0A0A0A;
+      --cinza-escuro: #111111;
+      --cinza-medio:  #1C1C1C;
+      --cinza-borda:  #2A2A2A;
+      --branco-creme: #E8E0CC;
+      --vermelho:     #8B1A1A;
+
+      --fonte-titulo: 'Bebas Neue', 'Impact', sans-serif;
+      --fonte-corpo:  'Courier Prime', 'Courier New', monospace;
+      --fonte-display:'Special Elite', serif;
+    }
+
+    /* ============================================================
+       RESET E BASE
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--preto);
+      color: var(--branco-creme);
+      font-family: var(--fonte-corpo);
+      font-size: 1rem;
+      line-height: 1.7;
+      overflow-x: hidden;
+      cursor: crosshair;
+    }
+
+    /* Grain overlay — textura analógica */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.45;
+    }
+
+    /* ============================================================
+       ANIMAÇÕES DE ENTRADA (CSS only)
+    ============================================================ */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes scanline {
+      0%   { transform: translateY(-100%); }
+      100% { transform: translateY(100vh); }
+    }
+    @keyframes flicker {
+      0%, 92%, 96%, 100% { opacity: 1; }
+      94%                { opacity: 0.7; }
+    }
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-60px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .anim-fade-up   { animation: fadeUp 0.9s ease both; }
+    .anim-fade-in   { animation: fadeIn 1.2s ease both; }
+    .anim-slide-l   { animation: slideInLeft 0.9s ease both; }
+
+    .delay-1 { animation-delay: 0.15s; }
+    .delay-2 { animation-delay: 0.35s; }
+    .delay-3 { animation-delay: 0.55s; }
+    .delay-4 { animation-delay: 0.75s; }
+    .delay-5 { animation-delay: 0.95s; }
+
+    /* ============================================================
+       NAVBAR
+    ============================================================ */
+    .navbar-custom {
+      background: rgba(10,10,10,0.97);
+      border-bottom: 1px solid var(--amarelo);
+      padding: 0.75rem 0;
+    }
+    .navbar-custom .navbar-brand {
+      font-family: var(--fonte-titulo);
+      font-size: 1.6rem;
+      letter-spacing: 0.18em;
+      color: var(--amarelo) !important;
+      text-decoration: none;
+      text-transform: uppercase;
+      animation: flicker 6s infinite;
+    }
+    .navbar-custom .nav-link {
+      font-family: var(--fonte-corpo);
+      font-size: 0.82rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--branco-creme) !important;
+      padding: 0.4rem 1rem !important;
+      transition: color 0.25s, border-bottom 0.25s;
+      border-bottom: 2px solid transparent;
+    }
+    .navbar-custom .nav-link:hover {
+      color: var(--amarelo) !important;
+      border-bottom: 2px solid var(--amarelo);
+    }
+    .navbar-toggler {
+      border: 1px solid var(--amarelo) !important;
+    }
+    .navbar-toggler-icon {
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23F5C518' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") !important;
+    }
+
+    /* ============================================================
+       HERO — "cabeçalho cinemático"
+    ============================================================ */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      background: var(--preto);
+      padding-top: 80px;
+    }
+
+    /* Fundo com gradiente diagonal + listra Kill Bill */
+    #hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 3px,
+          rgba(245,197,24,0.025) 3px,
+          rgba(245,197,24,0.025) 4px
+        ),
+        linear-gradient(135deg, #0A0A0A 55%, #140F00 100%);
+      z-index: 0;
+    }
+
+    /* Bloco amarelo decorativo lateral */
+    #hero::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 6px;
+      height: 100%;
+      background: var(--amarelo);
+      z-index: 1;
+    }
+
+    .hero-conteudo { position: relative; z-index: 2; }
+
+    .hero-numero {
+      font-family: var(--fonte-titulo);
+      font-size: clamp(6rem, 20vw, 18rem);
+      line-height: 0.85;
+      color: rgba(245,197,24,0.07);
+      position: absolute;
+      right: -2rem;
+      top: 50%;
+      transform: translateY(-50%);
+      letter-spacing: -0.02em;
+      pointer-events: none;
+      user-select: none;
+      z-index: 1;
+    }
+
+    .hero-tag {
+      font-family: var(--fonte-corpo);
+      font-size: 0.72rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--amarelo);
+      border: 1px solid var(--amarelo);
+      display: inline-block;
+      padding: 0.25rem 0.8rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-nome {
+      font-family: var(--fonte-titulo);
+      font-size: clamp(3.5rem, 10vw, 8.5rem);
+      line-height: 0.9;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--branco-creme);
+      text-shadow: 4px 4px 0 rgba(245,197,24,0.15);
+      margin-bottom: 0.4rem;
+    }
+
+    .hero-nome span {
+      color: var(--amarelo);
+      display: block;
+    }
+
+    .hero-profissao {
+      font-family: var(--fonte-display);
+      font-size: clamp(1rem, 3vw, 1.6rem);
+      letter-spacing: 0.15em;
+      color: var(--branco-creme);
+      margin-bottom: 2rem;
+      opacity: 0.85;
+    }
+
+    .hero-bio {
+      font-size: 0.92rem;
+      max-width: 480px;
+      color: rgba(232,224,204,0.75);
+      border-left: 3px solid var(--amarelo);
+      padding-left: 1rem;
+      margin-bottom: 2.5rem;
+      font-style: italic;
+    }
+
+    .btn-hero {
+      font-family: var(--fonte-titulo);
+      font-size: 1rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      background: var(--amarelo);
+      color: var(--preto);
+      border: none;
+      padding: 0.75rem 2.2rem;
+      text-decoration: none;
+      display: inline-block;
+      transition: background 0.25s, transform 0.2s, box-shadow 0.25s;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    }
+    .btn-hero:hover {
+      background: var(--branco-creme);
+      color: var(--preto);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(245,197,24,0.35);
+    }
+
+    /* Linha scanline decorativa */
+    .scanline {
+      position: absolute;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(245,197,24,0.4), transparent);
+      z-index: 3;
+      animation: scanline 4s linear infinite;
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       SEPARADOR COM FITA — estilo Kill Bill
+    ============================================================ */
+    .fita-separador {
+      background: var(--amarelo);
+      padding: 0.55rem 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .fita-texto {
+      display: inline-block;
+      font-family: var(--fonte-titulo);
+      font-size: 0.95rem;
+      letter-spacing: 0.3em;
+      color: var(--preto);
+      text-transform: uppercase;
+      animation: marquee 18s linear infinite;
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ============================================================
+       SEÇÃO PROJETOS
+    ============================================================ */
+    #projetos {
+      background: var(--cinza-escuro);
+      padding: 6rem 0 5rem;
+      position: relative;
+    }
+
+    .secao-titulo {
+      font-family: var(--fonte-titulo);
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--branco-creme);
+      line-height: 1;
+      margin-bottom: 0.3rem;
+    }
+    .secao-titulo span { color: var(--amarelo); }
+
+    .secao-num {
+      font-family: var(--fonte-corpo);
+      font-size: 0.7rem;
+      letter-spacing: 0.4em;
+      color: var(--amarelo);
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    .secao-linha {
+      width: 60px;
+      height: 3px;
+      background: var(--amarelo);
+      margin: 1.2rem 0 3rem;
+    }
+
+    /* Card de projeto */
+    .card-projeto {
+      background: var(--cinza-medio);
+      border: 1px solid var(--cinza-borda);
+      border-top: 3px solid var(--amarelo);
+      border-radius: 0;
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s;
+      height: 100%;
+    }
+    .card-projeto:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 50px rgba(245,197,24,0.18);
+      border-color: var(--amarelo);
+    }
+
+    /* Placeholder de imagem — estilo quadro cinemático */
+    .card-img-placeholder {
+      width: 100%;
+      height: 220px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-img-placeholder::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg, transparent, transparent 2px,
+        rgba(0,0,0,0.18) 2px, rgba(0,0,0,0.18) 4px
+      );
+    }
+
+    .proj-1 { background: linear-gradient(135deg, #1a0a00 0%, #3d1f00 50%, #0a0a0a 100%); }
+    .proj-2 { background: linear-gradient(135deg, #0a0014 0%, #1f0030 50%, #0a0a0a 100%); }
+    .proj-3 { background: linear-gradient(135deg, #0a1400 0%, #1f3000 50%, #0a0a0a 100%); }
+    .proj-4 { background: linear-gradient(135deg, #14000a 0%, #300020 50%, #0a0a0a 100%); }
+
+    .img-icone {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+      color: rgba(245,197,24,0.35);
+      z-index: 1;
+      font-family: var(--fonte-titulo);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .badge-tipo {
+      position: absolute;
+      top: 1rem; left: 1rem;
+      background: var(--amarelo);
+      color: var(--preto);
+      font-family: var(--fonte-corpo);
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.25rem 0.6rem;
+      border-radius: 0;
+      z-index: 2;
+    }
+
+    .badge-ano {
+      position: absolute;
+      bottom: 1rem; right: 1rem;
+      background: rgba(0,0,0,0.7);
+      color: var(--amarelo);
+      font-family: var(--fonte-corpo);
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.25rem 0.6rem;
+      border: 1px solid var(--amarelo);
+      border-radius: 0;
+      z-index: 2;
+    }
+
+    .card-corpo {
+      padding: 1.5rem;
+    }
+    .card-titulo-proj {
+      font-family: var(--fonte-titulo);
+      font-size: 1.6rem;
+      letter-spacing: 0.05em;
+      color: var(--branco-creme);
+      text-transform: uppercase;
+      line-height: 1.1;
+      margin-bottom: 0.4rem;
+    }
+    .card-subtitulo {
+      font-family: var(--fonte-corpo);
+      font-size: 0.72rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--amarelo);
+      margin-bottom: 0.9rem;
+    }
+    .card-desc {
+      font-size: 0.85rem;
+      color: rgba(232,224,204,0.7);
+      line-height: 1.65;
+      font-style: italic;
+    }
+
+    /* ============================================================
+       SEÇÃO SOBRE MIM
+    ============================================================ */
+    #sobre {
+      background: var(--preto);
+      padding: 6rem 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #sobre::before {
+      content: 'ABOUT';
+      position: absolute;
+      right: -2rem;
+      top: 50%;
+      transform: translateY(-50%) rotate(90deg);
+      font-family: var(--fonte-titulo);
+      font-size: 12rem;
+      color: rgba(245,197,24,0.04);
+      letter-spacing: 0.1em;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .sobre-foto {
+      width: 100%;
+      height: 420px;
+      background: linear-gradient(160deg, #1a1200 0%, #2a1e00 40%, #0a0a0a 100%);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--cinza-borda);
+      border-left: 4px solid var(--amarelo);
+    }
+    .sobre-foto::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg, transparent, transparent 3px,
+        rgba(0,0,0,0.12) 3px, rgba(0,0,0,0.12) 4px
+      );
+    }
+    .sobre-foto-inner {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 0.5rem;
+      z-index: 1;
+    }
+    .sobre-iniciais {
+      font-family: var(--fonte-titulo);
+      font-size: 7rem;
+      color: rgba(245,197,24,0.3);
+      line-height: 1;
+      letter-spacing: 0.05em;
+    }
+    .sobre-foto-label {
+      font-family: var(--fonte-corpo);
+      font-size: 0.65rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: rgba(245,197,24,0.5);
+    }
+
+    .sobre-texto { padding-left: 2rem; }
+
+    .sobre-desc {
+      font-size: 0.95rem;
+      color: rgba(232,224,204,0.8);
+      line-height: 1.8;
+      margin-bottom: 1.8rem;
+    }
+
+    .sobre-lista {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 2rem;
+    }
+    .sobre-lista li {
+      font-size: 0.85rem;
+      color: rgba(232,224,204,0.7);
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--cinza-borda);
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+    }
+    .sobre-lista li::before {
+      content: '▶';
+      color: var(--amarelo);
+      font-size: 0.55rem;
+      margin-top: 0.35rem;
+      flex-shrink: 0;
+    }
+
+    .chip-habilidade {
+      display: inline-block;
+      background: transparent;
+      border: 1px solid var(--amarelo);
+      color: var(--amarelo);
+      font-family: var(--fonte-corpo);
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.8rem;
+      margin: 0.25rem;
+      transition: background 0.2s, color 0.2s;
+      border-radius: 0;
+    }
+    .chip-habilidade:hover {
+      background: var(--amarelo);
+      color: var(--preto);
+    }
+
+    /* ============================================================
+       SEÇÃO CONTATO
+    ============================================================ */
+    #contato {
+      background: var(--amarelo);
+      padding: 5rem 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #contato::before {
+      content: 'CONTACT';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--fonte-titulo);
+      font-size: 16rem;
+      color: rgba(0,0,0,0.06);
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .contato-titulo {
+      font-family: var(--fonte-titulo);
+      font-size: clamp(3rem, 8vw, 6rem);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--preto);
+      line-height: 0.95;
+      position: relative;
+    }
+
+    .contato-sub {
+      font-family: var(--fonte-corpo);
+      font-size: 0.85rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(10,10,10,0.65);
+      margin-top: 1rem;
+      margin-bottom: 2.5rem;
+      position: relative;
+    }
+
+    .btn-contato {
+      font-family: var(--fonte-titulo);
+      font-size: 1rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      background: var(--preto);
+      color: var(--amarelo);
+      border: none;
+      padding: 0.85rem 2.5rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      transition: background 0.25s, color 0.25s, transform 0.2s;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+      position: relative;
+    }
+    .btn-contato:hover {
+      background: #1C1C1C;
+      color: var(--amarelo-claro);
+      transform: translateY(-2px);
+    }
+
+    .contato-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      position: relative;
+    }
+    .contato-item-icone {
+      width: 38px; height: 38px;
+      background: var(--preto);
+      color: var(--amarelo);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .contato-item-texto {
+      font-family: var(--fonte-corpo);
+      font-size: 0.85rem;
+      color: var(--preto);
+      text-decoration: none;
+      letter-spacing: 0.05em;
+      transition: opacity 0.2s;
+    }
+    .contato-item-texto:hover { opacity: 0.7; color: var(--preto); }
+
+    /* ============================================================
+       RODAPÉ
+    ============================================================ */
+    footer {
+      background: var(--preto);
+      border-top: 1px solid var(--cinza-borda);
+      padding: 2rem 0;
+      text-align: center;
+    }
+    .rodape-marca {
+      font-family: var(--fonte-titulo);
+      font-size: 1.4rem;
+      letter-spacing: 0.2em;
+      color: var(--amarelo);
+      text-transform: uppercase;
+    }
+    .rodape-copy {
+      font-family: var(--fonte-corpo);
+      font-size: 0.72rem;
+      letter-spacing: 0.25em;
+      color: rgba(232,224,204,0.35);
+      margin-top: 0.4rem;
+      text-transform: uppercase;
+    }
+
+    /* ============================================================
+       UTILITÁRIOS
+    ============================================================ */
+    .text-amarelo { color: var(--amarelo) !important; }
+    .text-creme   { color: var(--branco-creme) !important; }
+
+    section { scroll-margin-top: 68px; }
+
+    @media (max-width: 767px) {
+      .sobre-texto { padding-left: 0; margin-top: 2rem; }
+      .hero-numero { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       NAVBAR
+  ============================================================ -->
+  <nav class="navbar navbar-expand-lg navbar-custom fixed-top">
+    <div class="container">
+      <a class="navbar-brand" href="#hero">Matias</a>
+      <button class="navbar-toggler" type="button"
+              data-bs-toggle="collapse" data-bs-target="#navMenu"
+              aria-controls="navMenu" aria-expanded="false" aria-label="Menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse justify-content-end" id="navMenu">
+        <ul class="navbar-nav gap-1">
+          <li class="nav-item"><a class="nav-link" href="#projetos">Projetos</a></li>
+          <li class="nav-item"><a class="nav-link" href="#sobre">Sobre</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contato">Contato</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============================================================
+       HERO
+  ============================================================ -->
+  <section id="hero">
+    <div class="scanline"></div>
+    <div class="container hero-conteudo">
+      <div class="row align-items-center min-vh-100">
+        <div class="col-lg-8 col-xl-7 py-5">
+
+          <div class="hero-tag anim-fade-in delay-1">
+            Portfólio — Áudio & Cinema
+          </div>
+
+          <h1 class="hero-nome anim-fade-up delay-2">
+            Matias
+            <span>Souza</span>
+          </h1>
+
+          <p class="hero-profissao anim-fade-up delay-3">
+            Músico &nbsp;/&nbsp; Assistente de Som
+          </p>
+
+          <p class="hero-bio anim-fade-up delay-4">
+            Inspirado nas obras de Stanley Kubrick e Quentin Tarantino.
+            Som como linguagem cinematográfica — textura, ritmo e silêncio.
+          </p>
+
+          <a href="#projetos" class="btn-hero anim-fade-up delay-5">
+            Ver Projetos
+          </a>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Número decorativo de fundo -->
+    <div class="hero-numero" aria-hidden="true">01</div>
+  </section>
+
+  <!-- Fita separadora -->
+  <div class="fita-separador" aria-hidden="true">
+    <span class="fita-texto">
+      MÚSICO &nbsp;✦&nbsp; ASSISTENTE DE SOM &nbsp;✦&nbsp; CINEMA &nbsp;✦&nbsp; ÁUDIO &nbsp;✦&nbsp;
+      MÚSICO &nbsp;✦&nbsp; ASSISTENTE DE SOM &nbsp;✦&nbsp; CINEMA &nbsp;✦&nbsp; ÁUDIO &nbsp;✦&nbsp;
+      MÚSICO &nbsp;✦&nbsp; ASSISTENTE DE SOM &nbsp;✦&nbsp; CINEMA &nbsp;✦&nbsp; ÁUDIO &nbsp;✦&nbsp;
+      MÚSICO &nbsp;✦&nbsp; ASSISTENTE DE SOM &nbsp;✦&nbsp; CINEMA &nbsp;✦&nbsp; ÁUDIO &nbsp;✦&nbsp;
+    </span>
+  </div>
+
+  <!-- ============================================================
+       PROJETOS
+  ============================================================ -->
+  <section id="projetos">
+    <div class="container">
+      <div class="row mb-2">
+        <div class="col-12 anim-fade-up">
+          <span class="secao-num">02 — Filmografia</span>
+          <h2 class="secao-titulo">Projetos <span>Realizados</span></h2>
+          <div class="secao-linha"></div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+
+        <!-- Projeto 1 -->
+        <div class="col-sm-6 col-lg-4 anim-fade-up delay-1">
+          <div class="card-projeto h-100">
+            <div class="card-img-placeholder proj-1">
+              <span class="badge-tipo">Curta-metragem</span>
+              <span class="badge-ano">2026</span>
+              <div class="sobre-foto"> <img src="https://tech-espm.github.io/labs-editor/html/site/cartomante.jpeg" alt="acartomante" class="card-projeto"   style="width:100%; height:100%; object-fit:contain; transform:scale(1.40);"> </div>
+            </div>
+            <div class="card-corpo">
+              <p class="card-subtitulo">Ficção Literária</p>
+              <h3 class="card-titulo-proj">A Cartomante</h3>
+              <p class="card-desc">
+                Adaptação cinematográfica do conto clássico de Machado de Assis.
+                Direção de som e composição da trilha que dialoga com o suspense
+                psicológico do original.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Projeto 2 -->
+        <div class="col-sm-6 col-lg-4 anim-fade-up delay-2">
+          <div class="card-projeto h-100">
+            <div class="card-img-placeholder proj-2">
+              <span class="badge-tipo">Videoclipe</span>
+              <span class="badge-ano">2026</span>
+              <div class="sobre-foto"> <img src="https://tech-espm.github.io/labs-editor/html/site/fotorise.jpeg" alt="riseofthenorthstar" class="card-projeto"   style="width:100%; height:100%; object-fit:contain; transform:scale(1.60);"> </div>
+            </div>
+            <div class="card-corpo">
+              <p class="card-subtitulo">Rise of the Northstar</p>
+              <h3 class="card-titulo-proj">Nekketsu</h3>
+              <p class="card-desc">
+                Videoclipe oficial da faixa "Nekketsu" da banda francesa
+                Rise of the Northstar — mix de metal e hip-hop, produção
+                sonora e assistência de gravação ao vivo.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Projeto 3 — placeholder para trabalho futuro -->
+        <div class="col-sm-6 col-lg-4 anim-fade-up delay-3">
+          <div class="card-projeto h-100">
+            <div class="card-img-placeholder proj-3">
+              <span class="badge-tipo">Em Desenvolvimento</span>
+              <span class="badge-ano">2026</span>
+              <div class="sobre-foto"> <img src="https://tech-espm.github.io/labs-editor/html/site/ampulheta.jpg" alt="acartomante" class="card-projeto"   style="width:100%; height:100%; object-fit:fill; transform:scale(1.10);"> </div>
+            </div>
+            <div class="card-corpo">
+              <p class="card-subtitulo">Projeto Autoral</p>
+              <h3 class="card-titulo-proj">Próximo Capítulo</h3>
+              <p class="card-desc">
+                Composição autoral em desenvolvimento — instrumental
+                cinematográfico inspirado em scores dos anos 80 e 90,
+                com influências de Ennio Morricone e Trent Reznor.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Fita separadora 2 -->
+  <div class="fita-separador" aria-hidden="true">
+    <span class="fita-texto" style="animation-direction: reverse;">
+      KUBRICK &nbsp;✦&nbsp; TARANTINO &nbsp;✦&nbsp; SOM &nbsp;✦&nbsp; CINEMA &nbsp;✦&nbsp;
+      KUBRICK &nbsp;✦&nbsp; TARANTINO &nbsp;✦&nbsp; SOM &nbsp;✦&nbsp; CINEMA &nbsp;✦&nbsp;
+      KUBRICK &nbsp;✦&nbsp; TARANTINO &nbsp;✦&nbsp; SOM &nbsp;✦&nbsp; CINEMA &nbsp;✦&nbsp;
+      KUBRICK &nbsp;✦&nbsp; TARANTINO &nbsp;✦&nbsp; SOM &nbsp;✦&nbsp; CINEMA &nbsp;✦&nbsp;
+    </span>
+  </div>
+
+  <!-- ============================================================
+       SOBRE MIM
+  ============================================================ -->
+  <section id="sobre">
+    <div class="container">
+      <div class="row align-items-center g-5">
+
+        <!-- Placeholder foto -->
+        <div class="col-md-5 anim-slide-l">
+          <div class="sobre-foto">
+            <div class="sobre-foto-inner">
+              <div class="sobre-foto"> <img src="https://tech-espm.github.io/labs-editor/html/site/fotominha.jpg" alt="minha foto de boné" class="foto-perfil"   style="width:100%; height:100%; object-fit:cover; transform:scale(1.15);"> <div class="sobre-foto-label">Matias Souza</div> </div> 
+              <div class="sobre-foto-label">Matias Souza</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Texto -->
+        <div class="col-md-7 anim-fade-up delay-2">
+          <div class="sobre-texto">
+            <span class="secao-num">03 — Biografia</span>
+            <h2 class="secao-titulo">Sobre <span>Mim</span></h2>
+            <div class="secao-linha"></div>
+
+            <p class="sobre-desc">
+              Músico e assistente de som apaixonado pela linguagem cinematográfica do áudio.
+              Acredito que o som não acompanha a imagem — ele a constrói. Cada frequência,
+              cada silêncio calculado é uma escolha narrativa.
+            </p>
+            <p class="sobre-desc">
+              Me inspiro no perfeccionismo técnico de <strong style="color:var(--amarelo)">Stanley Kubrick</strong>
+              e na brutalidade estética de <strong style="color:var(--amarelo)">Quentin Tarantino</strong> —
+              referências que moldam minha visão sobre como o som cria tensão, memória e identidade.
+            </p>
+
+            <ul class="sobre-lista">
+              <li>Composição de trilhas sonoras para curtas e projetos audiovisuais</li>
+              <li>Assistência técnica de som em sets de filmagem</li>
+              <li>Edição e mixagem de áudio para vídeo</li>
+              <li>Gravação e produção musical independente</li>
+            </ul>
+
+            <div>
+              <span class="chip-habilidade">Pro Tools</span>
+              <span class="chip-habilidade">Ableton Live</span>
+              <span class="chip-habilidade">Foley</span>
+              <span class="chip-habilidade">Field Recording</span>
+              <span class="chip-habilidade">Mixagem</span>
+              <span class="chip-habilidade">Composição</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CONTATO
+  ============================================================ -->
+  <section id="contato">
+    <div class="container">
+      <div class="row align-items-center g-5">
+
+        <div class="col-lg-6 anim-fade-up">
+          <span class="secao-num" style="color:rgba(0,0,0,0.5)">04 — Contato</span>
+          <h2 class="contato-titulo">Vamos<br>Trabalhar<br>Juntos.</h2>
+          <p class="contato-sub">Projetos audiovisuais, trilhas, som ao vivo</p>
+        </div>
+
+        <div class="col-lg-6 anim-fade-up delay-2">
+          <div class="mb-4">
+            <div class="contato-item">
+              <div class="contato-item-icone">
+                <i class="bi bi-youtube "></i>
+              </div>
+              <a href="https://youtube.com/@smokedope3422" target="_blank" rel="noopener" class="contato-item-texto">
+                @smokedope3422
+              </a>
+            </div>
+
+            <div class="contato-item">
+              <div class="contato-item-icone">
+                <i class="bi bi-instagram"></i>
+              </div>
+              <a href="https://instagram.com/smokedope2012_" target="_blank" rel="noopener" class="contato-item-texto">
+                @smokedope2012_
+              </a>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-3">
+            <a href="mailto:matiasmaldonado1710@gmail.com" class="btn-contato">
+              <i class="bi bi-send-fill"></i> Enviar mensagem
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       RODAPÉ
+  ============================================================ -->
+  <footer>
+    <div class="container text-center">
+      <div class="rodape-marca">Matias Souza</div>
+      <p class="rodape-copy">
+        &copy; 2026 — Músico & Assistente de Som &nbsp;✦&nbsp; São Paulo, BR
+      </p>
+    </div>
+  </footer>
+
+  <!-- Bootstrap 5 JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
